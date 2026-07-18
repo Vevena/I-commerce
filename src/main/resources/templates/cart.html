@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="layout :: head"></th:block>
+    <title>VentLigne - Mon panier</title>
+</head>
+<body>
+<div th:replace="layout :: navbar"></div>
+
+<div class="main-content">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1 style="color: white;">Mon panier</h1>
+            </div>
+        </div>
+        
+        <div th:if="${cart != null and !cart.empty}">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="bg-white rounded p-3">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cart}">
+                                    <td th:text="${item.product.name}">Produit</td>
+                                    <td th:text="'Ar ' + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">Prix</td>
+                                    
+                                    <!-- Modifier la quantité -->
+                                    <td>
+                                        <form th:action="@{/cart/update/{id}(id=${item.product.id})}" method="post" class="d-inline">
+                                            <input type="number" 
+                                                   name="quantity" 
+                                                   th:value="${item.quantity}" 
+                                                   min="1" 
+                                                   class="form-control d-inline w-auto" 
+                                                   style="width: 70px;" 
+                                                   onchange="this.form.submit()">
+                                        </form>
+                                    </td>
+                                    
+                                    <td th:text="'Ar ' + ${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')}">Total</td>
+                                    
+                                    <!-- Bouton supprimer -->
+                                    <td>
+                                        <a th:href="@{/cart/remove/{id}(id=${item.product.id})}" 
+                                           class="btn btn-danger btn-sm" 
+                                           onclick="return confirm('Supprimer ce produit ?')">
+                                            <i class="fas fa-trash"></i> Supprimer
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="bg-white rounded p-3">
+                        <h4>Résumé de la commande</h4>
+                        <hr>
+                        <h5>Total: <span th:text="'Ar ' + ${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">0</span></h5>
+                        <a href="/order" class="btn btn-primary w-100 mt-3">Passer commande</a>
+                        <a href="/products" class="btn btn-outline-secondary w-100 mt-2">Continuer mes achats</a>
+                        <a href="/cart/clear" class="btn btn-outline-danger w-100 mt-2">Vider le panier</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${cart == null or cart.empty}" class="alert alert-info text-center">
+            <i class="fas fa-shopping-cart"></i> Votre panier est vide.
+            <br>
+            <a href="/products" class="btn btn-primary mt-3">Voir les produits</a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="layout :: footer"></div>
+
+<script>
+    function updateQuantity(productId, quantity) {
+        if(quantity < 1) {
+            alert('La quantité doit être au moins 1');
+            return;
+        }
+        var form = document.getElementById('update-form-' + productId);
+        form.querySelector('input[name="quantity"]').value = quantity;
+        form.submit();
+    }
+</script>
+</body>
+</html>

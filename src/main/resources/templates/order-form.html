@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="layout :: head"></th:block>
+    <title>VentLigne - Finaliser ma commande</title>
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .form-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .total-amount {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .total-amount h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .total-amount .price {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .payment-method-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-method-card:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .payment-method-card.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+        .payment-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: #667eea;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            padding: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #20c997, #28a745);
+            transform: scale(1.02);
+        }
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+        .required:after {
+            content: " *";
+            color: red;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="layout :: navbar"></div>
+
+<div class="main-content">
+    <div class="container">
+        <div class="form-container">
+            <h2 class="form-title">
+                <i class="fas fa-clipboard-list"></i> Finaliser ma commande
+            </h2>
+            
+            <!-- Message d'erreur -->
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            
+            <!-- Total à payer -->
+            <div class="total-amount">
+                <h3>Total à payer</h3>
+                <div class="price" th:text="'Ar ' + ${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">0 Ar</div>
+            </div>
+            
+            <!-- Formulaire -->
+            <form th:action="@{/order/save}" method="post">
+                <!-- Informations client -->
+                <h4><i class="fas fa-user"></i> Informations personnelles</h4>
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Nom</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Prénom</label>
+                        <input type="text" name="prenom" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                        <small class="text-muted">La facture sera envoyée à cette adresse</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Téléphone</label>
+                        <input type="tel" name="telephone" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label required">Localisation / Commune</label>
+                    <input type="text" name="localisation" class="form-control" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label required">Lot / Logement / Adresse</label>
+                    <input type="text" name="lotLogement" class="form-control" required>
+                </div>
+                
+                <!-- Mode de paiement -->
+                <h4 class="mt-4"><i class="fas fa-credit-card"></i> Mode de paiement</h4>
+                <hr>
+                
+                <div class="payment-method-card" onclick="selectPayment('BANK')">
+                    <input type="radio" name="paymentMethod" value="BANK" id="bank" required>
+                    <label for="bank">
+                        <i class="fas fa-university payment-icon"></i>
+                        <strong>Carte Bancaire</strong> - Virement bancaire
+                    </label>
+                </div>
+                
+                <div class="payment-method-card" onclick="selectPayment('MVOLA')">
+                    <input type="radio" name="paymentMethod" value="MVOLA" id="mvola">
+                    <label for="mvola">
+                        <i class="fas fa-mobile-alt payment-icon"></i>
+                        <strong>Mvola</strong> - Paiement mobile
+                    </label>
+                </div>
+                
+                <div class="payment-method-card" onclick="selectPayment('AIRTEL')">
+                    <input type="radio" name="paymentMethod" value="AIRTEL" id="airtel">
+                    <label for="airtel">
+                        <i class="fas fa-sim-card payment-icon"></i>
+                        <strong>Airtel Money</strong> - Paiement mobile
+                    </label>
+                </div>
+                
+                <div class="payment-method-card" onclick="selectPayment('ORANGE')">
+                    <input type="radio" name="paymentMethod" value="ORANGE" id="orange">
+                    <label for="orange">
+                        <i class="fas fa-wifi payment-icon"></i>
+                        <strong>Orange Money</strong> - Paiement mobile
+                    </label>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Numéro de compte / Téléphone</label>
+                        <input type="text" name="accountNumber" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Mot de passe transaction</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                </div>
+                
+                <!-- Boutons -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-submit w-100">
+                        <i class="fas fa-check-circle"></i> Confirmer et payer
+                    </button>
+                    <a href="/cart" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left"></i> Retour au panier
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="layout :: footer"></div>
+
+<script>
+function selectPayment(method) {
+    // Désélectionner tous
+    document.querySelectorAll('.payment-method-card').forEach(el => {
+        el.classList.remove('selected');
+    });
+    // Sélectionner celui cliqué
+    event.currentTarget.classList.add('selected');
+    // Cocher le radio button
+    document.getElementById(method.toLowerCase()).checked = true;
+}
+</script>
+</body>
+</html>

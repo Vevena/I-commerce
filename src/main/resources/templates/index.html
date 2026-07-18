@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="layout :: head"></th:block>
+    <title>VentLigne - Accueil</title>
+</head>
+<body>
+<div th:replace="layout :: navbar"></div>
+
+<div class="main-content">
+    <div class="container">
+        <div class="hero-section text-center text-white py-5" style="background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; padding: 3rem; margin-bottom: 2rem;">
+            <h1>Bienvenue sur VentLigne</h1>
+            <p>Votre boutique en ligne pour le matériel informatique</p>
+            <a href="/products" class="btn btn-light">Voir tous les produits</a>
+        </div>
+        
+        <h2 class="text-white mt-5">Nos produits populaires</h2>
+        
+        <div th:if="${products == null or products.empty}" class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> Aucun produit disponible pour le moment.
+            <br>
+            <a href="/admin/login" class="btn btn-primary mt-3">Ajouter des produits</a>
+        </div>
+        
+        <div class="row" th:unless="${products == null or products.empty}">
+            <div class="col-md-3 col-sm-6 mb-4" th:each="product : ${products}" th:if="${productStat.index < 4}">
+                <div class="product-card">
+                    <div class="product-image-card">
+                        <img th:if="${product.imageUrl != null and product.imageUrl != ''}" 
+                             th:src="${product.imageUrl}" 
+                             th:alt="${product.name}"
+                             style="width: 100%; height: 100%; object-fit: cover;">
+                        <div th:unless="${product.imageUrl != null and product.imageUrl != ''}" class="no-image">
+                            <i class="fas fa-microchip" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h5 class="product-title" th:text="${product.name}">Nom</h5>
+                        <p class="product-caracteristique" th:text="${product.caracteristique}">Caractéristiques</p>
+                        <p class="product-price" th:text="'Ar ' + ${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}">Prix</p>
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-primary w-100">
+                            <i class="fas fa-eye"></i> Voir détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3" th:unless="${products == null or products.empty}">
+            <a href="/products" class="btn btn-outline-light">Voir tous les produits <i class="fas fa-arrow-right"></i></a>
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-12">
+                <h2 class="text-white text-center">Pourquoi choisir VentLigne ?</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100 p-3">
+                    <i class="fas fa-truck fa-3x text-primary"></i>
+                    <h4>Livraison rapide</h4>
+                    <p>Livraison sous 3-5 jours ouvrables</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100 p-3">
+                    <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    <h4>Paiement sécurisé</h4>
+                    <p>Mvola, Airtel Money, Orange Money, Carte bancaire</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100 p-3">
+                    <i class="fas fa-headset fa-3x text-primary"></i>
+                    <h4>Support client</h4>
+                    <p>Service client disponible 24/7</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="layout :: footer"></div>
+
+<style>
+.product-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+    height: 100%;
+}
+.product-card:hover {
+    transform: translateY(-5px);
+}
+.product-image-card {
+    height: 200px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+}
+.product-image-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+.product-info {
+    padding: 1rem;
+}
+.product-title {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+.product-caracteristique {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+.product-price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #667eea;
+    margin: 0.5rem 0;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 25px;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+}
+.btn-outline-light {
+    border-color: white;
+    color: white;
+}
+.btn-outline-light:hover {
+    background: white;
+    color: #667eea;
+}
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+</style>
+</body>
+</html>
